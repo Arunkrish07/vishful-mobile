@@ -12,6 +12,10 @@ import { queryClient, asyncStoragePersister, CACHE_MAX_AGE, persistDehydrateOpti
 import { AuthProvider, useAuth } from './lib/auth';
 import * as sb from './lib/supabaseService';
 import { fontSize, spacing, sidebarColors, glass, animation } from './lib/theme';
+import { useFonts } from 'expo-font';
+import { PLUS_JAKARTA_FONTS, applyGlobalFont } from './lib/appFont';
+// Patch Text/TextInput to default to Plus Jakarta Sans (runs before any text renders).
+applyGlobalFont();
 import { useTheme, ThemeProvider } from './lib/ThemeContext';
 import FloatingNav from './components/FloatingNav';
 import LoginScreen from './screens/LoginScreen';
@@ -887,6 +891,8 @@ class ErrorBoundary extends React.Component<
 }
 
 export default function App() {
+  // Load Plus Jakarta Sans weights; the state flip on load re-renders so text swaps in.
+  useFonts(PLUS_JAKARTA_FONTS);
   return (
     <ErrorBoundary>
       <SafeAreaProvider>
