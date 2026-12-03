@@ -24,22 +24,23 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 // ─── Tokens (web dashboard parity) ───────────────────────────────────────────
 const DASH = {
-  bg: '#F6F8FC',
+  bg: '#F4F6FA',
+  navy: '#0B1B3F',
   ink: '#0F172A',
-  ink2: '#5B6878',
+  ink2: '#556274',
   ink3: '#8A98AA',
   indigo: '#2563EB',
   brandSub: '#556274',
   blue: '#1856FF',
   blueInk: '#1240C7',
   blueSoft: '#EEF3FF',
-  line: '#E6EBF2',
-  panelBorder: '#EBEFF5',
-  good: '#16A34A',
+  line: '#E3E8F0',
+  panelBorder: '#E3E8F0',
+  good: '#15803D',
   goodBg: '#DCFCE7',
-  warn: '#EA580C',
+  warn: '#B45309',
   warnBg: '#FFEDD5',
-  bad: '#DC2626',
+  bad: '#B91C1C',
   badBg: '#FEE2E2',
   ok: '#CA8A04',
   soft: '#F8FAFC',
@@ -971,7 +972,7 @@ export default function DashboardScreen() {
           {/* ── Financials ── */}
           <Panel title="Financials">
             <LinearGradient
-              colors={['#2563EB', '#1D4ED8'] as const}
+              colors={['#0B1B3F', '#13366B'] as const}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.finHero}
