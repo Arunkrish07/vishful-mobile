@@ -437,7 +437,18 @@ export async function createTicket(data: any): Promise<Ticket> {
       .eq("organization_id", ORG_ID).eq("issue_type_id", data.issue_type_id).order("priority", { ascending: true });
     if (rules?.length) {
       const prefixMatch = data.apartment_code && rules.find((r: any) => r.apartment_code && data.apartment_code?.startsWith(r.apartment_code));
-      assignedTo = prefixMatch?.assigned_employee_id || rules[0].assigned_employee_id;
+      const empId = prefixMatch?.assigned_employee_id || rules[0].assigned_employee_id;
+      // ticket_assignment_rules.assigned_employee_id is a team_members.id, but
+      // maintenance_tickets.assigned_to references a USER id (profiles.id /
+      // team_members.user_id). Using the team_members.id directly violates the
+      // maintenance_tickets_assigned_to_fkey constraint. Resolve it to the
+      // member's user_id; if the member has no linked user, leave it unassigned
+      // and let the load-balancer / "open" status path take over.
+      if (empId) {
+        const { data: emp } = await supabase.from("team_members")
+          .select("user_id").eq("id", empId).eq("organization_id", ORG_ID).maybeSingle();
+        assignedTo = emp?.user_id || null;
+      }
     }
   }
   if (!assignedTo) {
@@ -453,7 +464,10 @@ export async function createTicket(data: any): Promise<Ticket> {
       const pool: any[] = technicians.length > 0 ? technicians : allMembers;
       let min = Infinity; let best: string | null = null;
       for (const m of pool) {
-        const assignKey = m.user_id || m.id;
+        // assigned_to must be a USER id (FK → profiles/users). A member with no
+        // linked user_id can't be assigned without violating the constraint, so skip.
+        const assignKey = m.user_id;
+        if (!assignKey) continue;
         const { count } = await supabase.from("maintenance_tickets").select("*", { count: "exact", head: true })
           .eq("organization_id", ORG_ID).eq("assigned_to", assignKey)
           .not("status", "in", "(closed,completed,pending_admin_approval,pending_tenant_approval)");
